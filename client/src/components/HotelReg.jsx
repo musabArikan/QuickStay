@@ -1,130 +1,168 @@
-import React, { useState } from "react";
-import { assets, cities } from "../assets/assets";
-import { useAppContext } from "../context/AppContext";
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import { assets, cities } from "../assets/assets";
+import apiClient, { extractErrorMessage } from "../api/client";
+import { setOwnerRoleLocal, setShowHotelReg } from "../store/authSlice";
+import ModalDialog from "./ModalDialog";
 
 const HotelReg = () => {
-  const { setShowHotelReg, axios, getToken, setIsOwner } = useAppContext();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
   const [contact, setContact] = useState("");
   const [city, setCity] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleClose = () => dispatch(setShowHotelReg(false));
 
   const onSubmitHandler = async (event) => {
+    event.preventDefault();
+    setSubmitting(true);
     try {
-      event.preventDefault();
-      const { data } = await axios.post(
-        `/api/hotels/`,
-        {
-          name,
-          contact,
-          address,
-          city,
-        },
-        { headers: { Authorization: `Bearer ${await getToken()}` } }
-      );
+      const { data } = await apiClient.post("/api/hotels", {
+        name: name.trim(),
+        contact: contact.trim(),
+        address: address.trim(),
+        city,
+      });
+
       if (data.success) {
-        toast.success(data.message);
-        setIsOwner(true);
-        setShowHotelReg(false);
+        toast.success(data.message || "Hotel registered successfully");
+        dispatch(setOwnerRoleLocal(true));
+        dispatch(setShowHotelReg(false));
+        navigate("/owner");
       } else {
-        toast.error(error.message);
+        toast.error(data.message || "Registration failed");
       }
     } catch (error) {
-      toast.error(error.message);
+      toast.error(extractErrorMessage(error, "Unable to register hotel"));
+    } finally {
+      setSubmitting(false);
     }
   };
+
   return (
-    <div
-      onClick={() => setShowHotelReg(false)}
-      className="fixed top-0 bottom-0 left-0 right-0 z-100 flex items-center justify-center bg-black/70"
+    <ModalDialog
+      open
+      onClose={handleClose}
+      title="Register Your Property"
+      subtitle="Join StayAI to manage rooms, live availability, and revenue insights."
+      maxWidthClass="max-w-3xl"
     >
-      <form
-        className="flex bg-white rounded-xl max-w-4xl max-md:mx-2"
-        onSubmit={onSubmitHandler}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <img
-          src={assets.regImage}
-          alt="reg-image"
-          className="w-1/2 rounded-xl hidden md:block"
-        />
-        <div className="relative flex flex-col items-center md:w-1/2 p-8 md:p-10">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <div className="hidden md:block rounded-xl overflow-hidden bg-slate-100">
           <img
-            src={assets.closeIcon}
-            alt="close-icon"
-            className="absolute top-4 right-4 h-4 w-4 cursor-pointer"
-            onClick={() => setShowHotelReg(false)}
+            src={assets.regImage}
+            alt="StayAI partner resort"
+            fetchPriority="low"
+            className="w-full h-full object-cover"
           />
-          <p className="text-2xl font-semibold mt-6">Register Your Hotel</p>
-          <div className="w-full mt-4">
-            <label htmlFor="name" className="font-medium text-gray-500">
+        </div>
+
+        <form onSubmit={onSubmitHandler} className="space-y-4">
+          <div>
+            <label
+              htmlFor="hotel-reg-name"
+              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+            >
               Hotel Name
             </label>
             <input
-              id="name"
-              onChange={(e) => setName(e.target.value)}
+              id="hotel-reg-name"
+              type="text"
+              required
+              minLength={2}
               value={name}
-              type="text"
-              placeholder="Type here"
-              className="border border-gray-200 rounded w-full px-3 py-2.5 mt-1 outline-indigo-500 font-light"
-              required
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Galata Harbour Suites"
+              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none"
             />
           </div>
-          <div className="w-full mt-4">
-            <label htmlFor="contact" className="font-medium text-gray-500">
-              Phone
+
+          <div>
+            <label
+              htmlFor="hotel-reg-contact"
+              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+            >
+              Phone / Contact
             </label>
             <input
-              id="contact"
-              onChange={(e) => setContact(e.target.value)}
+              id="hotel-reg-contact"
+              type="text"
+              required
+              minLength={5}
               value={contact}
-              type="text"
-              placeholder="Type here"
-              className="border border-gray-200 rounded w-full px-3 py-2.5 mt-1 outline-indigo-500 font-light"
-              required
+              onChange={(e) => setContact(e.target.value)}
+              placeholder="+90 212 555 0100"
+              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none"
             />
           </div>
-          <div className="w-full mt-4">
-            <label htmlFor="address" className="font-medium text-gray-500">
-              Address
+
+          <div>
+            <label
+              htmlFor="hotel-reg-address"
+              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+            >
+              Street Address
             </label>
             <input
-              id="address"
-              onChange={(e) => setAddress(e.target.value)}
-              value={address}
+              id="hotel-reg-address"
               type="text"
-              placeholder="Type here"
-              className="border border-gray-200 rounded w-full px-3 py-2.5 mt-1 outline-indigo-500 font-light"
               required
+              minLength={4}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="Street, district, postal code"
+              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none"
             />
           </div>
-          <div className="w-full mt-4 max-w-60 mr-auto">
-            <label htmlFor="city" className="font-medium text-gray-500">
+
+          <div>
+            <label
+              htmlFor="hotel-reg-city"
+              className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1"
+            >
               City
             </label>
             <select
-              className="border border-gray-200 rounded w-full px-3 py-2.5 mt-1 outline-indigo-500 font-light"
-              id="city"
-              onChange={(e) => setCity(e.target.value)}
-              value={city}
+              id="hotel-reg-city"
               required
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none"
             >
               <option value="">Select City</option>
-              {cities.map((city) => (
-                <option key={city} value={city}>
-                  {city}
+              {cities.map((c) => (
+                <option key={c} value={c}>
+                  {c}
                 </option>
               ))}
             </select>
           </div>
-          <button className="bg-indigo-500 hover:bg-indigo-600 transition-all text-white mr-auto px-6 py-2 rounded cursor-pointer mt-6">
-            Register
-          </button>
-        </div>
-      </form>
-    </div>
+
+          <div className="pt-2 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={handleClose}
+              className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
+            >
+              {submitting ? "Registering..." : "Register Hotel"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </ModalDialog>
   );
 };
 

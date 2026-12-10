@@ -1,42 +1,56 @@
-import React from "react";
 import Title from "./Title";
-import { testimonials } from "../assets/assets";
 import StarRating from "./StarRating";
+import { testimonials } from "../assets/assets";
 
 const Testimonial = () => {
   return (
-    <div className="flex flex-col items-center  px-6 md:px-16 lg:px-24 bg-slate-50 pt-20 pb-30">
-      <Title
-        title="What Our Guests Say"
-        subTitle="Discover why discerning travelers consistently choose QuickStay for their exclusive and luxurious accommodations around the world."
-      />
-      <div className="flex flex-wrap items-center gap-6 mt-20 ">
-        {testimonials.map((testimonial) => (
-          <div
-            key={testimonial.id}
-            className="bg-white p-6 rounded-xl shadow lg:max-w-xs"
-          >
-            <div className="flex items-center gap-3">
-              <img
-                className="w-12 h-12 rounded-full"
-                src={testimonial.image}
-                alt={testimonial.name}
-              />
+    <section
+      id="experience"
+      className="py-20 bg-slate-50 border-y border-slate-200/70"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Title
+          title="Trusted by Modern Travelers"
+          subTitle="Verified guest experiences across StayAI partner properties in Turkey and Europe."
+        />
+
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+          {testimonials.map((item) => (
+            <article
+              key={item.id}
+              className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between shadow-xs"
+            >
               <div>
-                <p className="font-playfair text-xl">{testimonial.name}</p>
-                <p className="text-gray-500">{testimonial.address}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <StarRating rating={item.rating} />
+                  <span className="text-xs font-medium text-slate-500">
+                    {item.stay}
+                  </span>
+                </div>
+                <p className="mt-4 text-sm text-slate-700 leading-relaxed">
+                  &ldquo;{item.review}&rdquo;
+                </p>
               </div>
-            </div>
-            <div className="flex items-center gap-1 mt-4">
-              <StarRating />
-            </div>
-            <p className="text-gray-500 max-w-90 mt-4">
-              "{testimonial.review}"
-            </p>
-          </div>
-        ))}
+
+              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-3">
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  loading="lazy"
+                  className="w-10 h-10 rounded-full object-cover bg-slate-100"
+                />
+                <div>
+                  <p className="text-sm font-bold text-slate-900">
+                    {item.name}
+                  </p>
+                  <p className="text-xs text-slate-500">{item.location}</p>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

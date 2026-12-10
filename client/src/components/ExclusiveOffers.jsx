@@ -1,56 +1,77 @@
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import Title from "./Title";
-import { assets, exclusiveOffers } from "../assets/assets";
+import { DEFAULT_ROOM_FALLBACK_IMAGE, exclusiveOffers } from "../assets/assets";
 
 const ExclusiveOffers = () => {
   return (
-    <div className="flex flex-col items-center px-6 md:px-16 lg:px-24 xl:px-32 pt-20 pb-30">
-      <div className="flex flex-col md:flex-row items-center justify-between w-full">
-        <Title
-          align="left"
-          title="Exclusive Offers"
-          subTitle="Take advantage of our limited-time offers and special packages to enhance your stay and create unforgettable memories."
-        />
-        <button className="group flex items-center gap-2 font-medium cursor-pointer max-md:mt-12">
-          View All Offers
-          <img
-            src={assets.arrowIcon}
-            alt="arrow-icon"
-            className="group-hover:translate-x-1 transition-all"
+    <section id="offers" className="py-20 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <Title
+            align="left"
+            title="Curated Stay Collections"
+            subTitle="Direct-rate collections with complimentary perks, clear cancellation terms, and verified availability."
           />
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
-        {exclusiveOffers.map((item) => (
-          <div
-            key={item._id}
-            className="group relative flex flex-col items-start justify-between gap-1 pt-12 md:pt-18 px-4 rounded-xl text-white bg-no-repeat bg-cover bg-center xl:min-w-[300px]
-            "
-            style={{ backgroundImage: `url(${item.image})` }}
+          <Link
+            to="/rooms"
+            onClick={() => window.scrollTo(0, 0)}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 shrink-0"
           >
-            <p className="px-3 py-1 absolute top-4 left-4 text-xs bg-white text-gray-800 font-medium rounded-full">
-              {item.priceOff}% OFF
-            </p>
-            <div>
-              <p className="text-2xl font-medium">{item.title}</p>
-              <p>{item.description}</p>
-              <p className="text-xs text-white/70 mt-3">
-                Expires {item.expiryDate}
-              </p>
-            </div>
-            <button className="flex items-center gap-2 font-medium cursor-pointer mt-4 mb-5">
-              {" "}
-              View Offers
+            <span>Explore all collections</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          {exclusiveOffers.map((item) => (
+            <article
+              key={item._id}
+              className="group relative rounded-2xl overflow-hidden min-h-[290px] flex flex-col justify-between p-6 border border-slate-200 bg-slate-900"
+            >
               <img
-                src={assets.arrowIcon}
-                alt="arrow-icon"
-                className="invert group-hover:translate-x-1 transition-all"
+                src={item.image}
+                alt={item.title}
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = DEFAULT_ROOM_FALLBACK_IMAGE;
+                }}
+                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
-            </button>
-          </div>
-        ))}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-slate-950/25"
+              />
+
+              <div className="relative z-10 flex items-center justify-between gap-2">
+                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-900">
+                  {item.badge}
+                </span>
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-600/90 text-white">
+                  {item.tag}
+                </span>
+              </div>
+
+              <div className="relative z-10 mt-14 text-white">
+                <h3 className="text-xl font-bold leading-snug">{item.title}</h3>
+                <p className="mt-2 text-sm text-slate-200 leading-relaxed">
+                  {item.description}
+                </p>
+                <Link
+                  to={item.link}
+                  onClick={() => window.scrollTo(0, 0)}
+                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-blue-200 transition-colors"
+                >
+                  <span>View matching rooms</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

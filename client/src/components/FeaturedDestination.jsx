@@ -1,33 +1,46 @@
-import { useAppContext } from "../context/AppContext";
-import HotelCart from "./HotelCart";
+import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { ArrowRight } from "lucide-react";
+import HotelCart, { RoomCardSkeleton } from "./HotelCart";
 import Title from "./Title";
 
 const FeaturedDestination = () => {
-  const { rooms, navigate } = useAppContext();
+  const { showcaseItems, items, loading } = useSelector((state) => state.rooms);
+  const rooms = showcaseItems.length > 0 ? showcaseItems : items;
 
   return (
-    rooms.length > 0 && (
-      <div className="flex flex-col items-center px-6 md:px-16 lg:px-24 bg-slate-50 py-20">
-        <Title
-          title="Featured Destination"
-          subTitle="Discover our handpicked selection of exceptional properties around the world, offering unparalleled luxury and unforgettable experiences."
-        />
-        <div className="flex flex-wrap items-center justify-center gap-6 mt-20">
-          {rooms.slice(0, 4).map((room, index) => (
-            <HotelCart room={room} index={index} key={room._id} />
-          ))}
+    <section
+      id="featured"
+      className="py-20 bg-slate-50 border-y border-slate-200/70"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <Title
+            align="left"
+            title="Featured Stays"
+            subTitle="Verified rooms across Istanbul, Antalya, Bodrum, Paris, Rome, and Barcelona with live calendar pricing."
+          />
+          <Link
+            to="/rooms"
+            onClick={() => window.scrollTo(0, 0)}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 shrink-0"
+          >
+            <span>View all rooms</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
-        <button
-          className="my-16 px-4 py-2 text-sm font-medium border border-gray-300 rounded bg-white hover:bg-gray-50 transition-all cursor-pointer"
-          onClick={() => {
-            navigate("/rooms");
-            scrollTo(0, 0);
-          }}
-        >
-          View All Destinations
-        </button>
+
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {loading && rooms.length === 0
+            ? Array.from({ length: 4 }).map((_, idx) => (
+                <RoomCardSkeleton key={idx} />
+              ))
+            : rooms.slice(0, 4).map((room) => (
+                <HotelCart room={room} key={room._id} />
+              ))}
+        </div>
       </div>
-    )
+    </section>
   );
 };
 
