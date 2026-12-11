@@ -3,6 +3,7 @@ import authReducer from "./authSlice";
 import roomsReducer from "./roomsSlice";
 import bookingsReducer from "./bookingsSlice";
 import aiReducer from "./aiSlice";
+import ownerReducer from "./ownerSlice";
 
 export const store = configureStore({
   reducer: {
@@ -10,6 +11,7 @@ export const store = configureStore({
     rooms: roomsReducer,
     bookings: bookingsReducer,
     ai: aiReducer,
+    owner: ownerReducer,
   },
 });
 
